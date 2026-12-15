@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Регистрация')}"></head>
+<body class="min-h-screen bg-ink text-slate-200">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="rounded-3xl border border-line bg-panel p-6 shadow-glow sm:p-8">
+        <h1 class="text-2xl font-black text-white">Регистрация</h1>
+        <p class="mt-2 text-sm text-slate-400">Создайте аккаунт, чтобы сохранять конфигурации и оформлять заказы.</p>
+
+        <form th:action="@{/register}" th:object="${form}" method="post" class="mt-6 space-y-4">
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                E-mail
+                <input type="email" th:field="*{email}" autocomplete="username"
+                       class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                       placeholder="you@example.com">
+                <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Имя
+                <input type="text" th:field="*{displayName}" autocomplete="name"
+                       class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                       placeholder="Как к вам обращаться">
+                <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Пароль
+                <input type="password" th:field="*{password}" autocomplete="new-password"
+                       class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                       placeholder="Минимум 6 символов">
+                <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </label>
+
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Повторите пароль
+                <input type="password" th:field="*{passwordConfirm}" autocomplete="new-password"
+                       class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                       placeholder="Ещё раз">
+                <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}"></span>
+            </label>
+
+            <button type="submit" class="w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-400">
+                Создать аккаунт
+            </button>
+        </form>
+
+        <p class="mt-5 text-center text-sm text-slate-400">
+            Уже есть аккаунт?
+            <a th:href="@{/login}" class="font-semibold text-indigo-300 hover:text-indigo-200">Войти</a>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

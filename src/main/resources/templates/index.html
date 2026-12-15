@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Каталог')}"></head>
+<body class="min-h-screen bg-ink text-slate-200">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="relative overflow-hidden rounded-3xl border border-line bg-panel p-6 shadow-glow sm:p-10">
+        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl"></div>
+        <div class="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
+        <div class="relative max-w-3xl">
+            <p class="mb-3 inline-flex rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-indigo-200">
+                Готовые решения и сборка под себя
+            </p>
+            <h1 class="text-3xl font-black leading-tight text-white sm:text-5xl">
+                Компьютер, который<br>
+                <span class="bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-transparent">точно подойдёт</span>
+            </h1>
+            <p class="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
+                Выберите готовый ПК из каталога или соберите свою конфигурацию: конфигуратор сам проверит сокет,
+                форм-фактор, длину видеокарты, высоту кулера, тип памяти и мощность блока питания.
+            </p>
+            <div class="mt-7 flex flex-wrap gap-3">
+                <a th:href="@{/configurator}"
+                   class="rounded-xl bg-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-glow hover:bg-indigo-400">
+                    Собрать компьютер
+                </a>
+                <a href="#catalog"
+                   class="rounded-xl border border-line bg-white/5 px-5 py-3 text-sm font-bold text-slate-200 hover:border-indigo-400/60">
+                    Смотреть каталог
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalog" class="mt-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-black text-white">Каталог</h2>
+                <p class="mt-1 text-sm text-slate-400">Найдено товаров: <span th:text="${products.totalElements}">0</span></p>
+            </div>
+        </div>
+
+        <form th:action="@{/}" method="get"
+              class="mt-5 grid gap-3 rounded-2xl border border-line bg-panel p-4 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Поиск
+                <input type="search" name="q" th:value="${q}" placeholder="Название или описание"
+                       class="rounded-xl border border-line bg-ink px-3 py-2 text-sm font-normal text-white placeholder:text-slate-600 focus:border-indigo-400 focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Категория
+                <select name="categoryId" class="rounded-xl border border-line bg-ink px-3 py-2 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none">
+                    <option value="">Все категории</option>
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.title}"
+                            th:selected="${categoryId != null and categoryId == category.id}">Категория</option>
+                </select>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Бренд
+                <select name="brandId" class="rounded-xl border border-line bg-ink px-3 py-2 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none">
+                    <option value="">Все бренды</option>
+                    <option th:each="brand : ${brands}"
+                            th:value="${brand.id}"
+                            th:text="${brand.title}"
+                            th:selected="${brandId != null and brandId == brand.id}">Бренд</option>
+                </select>
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Цена
+                <select name="price" class="rounded-xl border border-line bg-ink px-3 py-2 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none">
+                    <option value="">Любая</option>
+                    <option value="1" th:selected="${price != null and price == 1}">До 30 000 ₽</option>
+                    <option value="2" th:selected="${price != null and price == 2}">30 000 – 60 000 ₽</option>
+                    <option value="3" th:selected="${price != null and price == 3}">От 60 000 ₽</option>
+                </select>
+            </label>
+            <div class="flex items-end">
+                <button type="submit" class="w-full rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-ink hover:bg-slate-200">
+                    Применить
+                </button>
+            </div>
+        </form>
+
+        <div th:if="${products.empty}" class="mt-8 rounded-2xl border border-dashed border-line bg-panel/60 p-10 text-center">
+            <p class="text-lg font-semibold text-white">Ничего не найдено</p>
+            <p class="mt-1 text-sm text-slate-400">Попробуйте изменить фильтры или поисковый запрос.</p>
+            <a th:href="@{/}" class="mt-4 inline-block rounded-xl bg-indigo-500 px-4 py-2 text-sm font-bold text-white">Сбросить фильтры</a>
+        </div>
+
+        <div th:unless="${products.empty}" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <article th:each="product : ${products.content}"
+                     class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:-translate-y-0.5 hover:border-indigo-400/60 hover:shadow-glow">
+                <a th:href="@{/products/{id}(id=${product.id})}" class="block bg-white/95 p-4">
+                    <img th:src="${product.imageUrl}" th:alt="${product.title}"
+                         class="mx-auto h-44 w-full object-contain transition duration-300 group-hover:scale-[1.03]" loading="lazy">
+                </a>
+                <div class="flex flex-1 flex-col p-4">
+                    <div class="mb-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <span class="rounded-full bg-indigo-400/10 px-2 py-0.5 text-indigo-200" th:text="${product.category.title}">Категория</span>
+                        <span class="rounded-full bg-cyan-400/10 px-2 py-0.5 text-cyan-200" th:text="${product.brand.title}">Бренд</span>
+                    </div>
+                    <a th:href="@{/products/{id}(id=${product.id})}" class="text-base font-bold leading-snug text-white hover:text-indigo-300"
+                       th:text="${product.title}">Товар</a>
+                    <p class="mt-2 line-clamp-2 text-sm text-slate-400" th:text="${product.description}">Описание</p>
+
+                    <div class="mt-auto flex items-end justify-between gap-2 pt-4">
+                        <div>
+                            <div class="text-xl font-black text-white" th:text="|${money.format(product.price)} ₽|">0 ₽</div>
+                            <div class="text-xs text-emerald-300" th:if="${product.quantity > 0}"
+                                 th:text="|В наличии: ${product.quantity} шт.|">В наличии</div>
+                            <div class="text-xs text-rose-300" th:unless="${product.quantity > 0}">Нет в наличии</div>
+                        </div>
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit"
+                                    th:disabled="${product.quantity <= 0}"
+                                    class="rounded-xl bg-indigo-500 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400">
+                                В корзину
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <nav th:if="${products.totalPages > 1}" class="mt-8 flex flex-wrap items-center justify-center gap-2">
+            <a th:if="${products.hasPrevious()}"
+               th:href="@{/(categoryId=${categoryId},brandId=${brandId},q=${q},price=${price},page=${products.number - 1})}"
+               class="rounded-lg border border-line px-3 py-2 text-sm hover:border-indigo-400/60">Назад</a>
+            <a th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+               th:href="@{/(categoryId=${categoryId},brandId=${brandId},q=${q},price=${price},page=${i})}"
+               th:text="${i + 1}"
+               class="rounded-lg border px-3 py-2 text-sm"
+               th:classappend="${i == products.number} ? 'border-indigo-400 bg-indigo-500 font-bold text-white' : 'border-line hover:border-indigo-400/60'">1</a>
+            <a th:if="${products.hasNext()}"
+               th:href="@{/(categoryId=${categoryId},brandId=${brandId},q=${q},price=${price},page=${products.number + 1})}"
+               class="rounded-lg border border-line px-3 py-2 text-sm hover:border-indigo-400/60">Вперёд</a>
+        </nav>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

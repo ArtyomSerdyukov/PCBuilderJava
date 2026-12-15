@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Оформление заказа')}"></head>
+<body class="min-h-screen bg-ink text-slate-200">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="mb-6">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">Заказ</p>
+        <h1 class="mt-2 text-3xl font-black text-white sm:text-4xl">Оформление</h1>
+        <p class="mt-2 text-sm text-slate-400">Проверьте состав заказа и укажите контактные данные.</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <section class="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-slate-300">Получатель</h2>
+
+            <form th:action="@{/checkout}" th:object="${form}" method="post" class="mt-5 grid gap-4 sm:grid-cols-2">
+                <input type="hidden" th:field="*{buildId}">
+
+                <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400 sm:col-span-2">
+                    ФИО
+                    <input type="text" th:field="*{fullName}" autocomplete="name"
+                           class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                           placeholder="Иванов Иван Иванович">
+                    <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </label>
+
+                <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Телефон
+                    <input type="tel" th:field="*{phone}" autocomplete="tel"
+                           class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                           placeholder="+7 (900) 000-00-00">
+                    <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </label>
+
+                <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Адрес доставки
+                    <input type="text" th:field="*{address}" autocomplete="street-address"
+                           class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                           placeholder="Город, улица, дом, квартира">
+                    <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
+                </label>
+
+                <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400 sm:col-span-2">
+                    Комментарий
+                    <textarea th:field="*{comment}" rows="4"
+                              class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                              placeholder="Удобное время доставки, пожелания к сборке"></textarea>
+                    <span class="text-xs font-normal text-rose-300" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></span>
+                </label>
+
+                <div class="flex flex-wrap gap-3 sm:col-span-2">
+                    <button type="submit" class="rounded-xl bg-indigo-500 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-400">
+                        Подтвердить заказ
+                    </button>
+                    <a th:href="@{/cart}" class="rounded-xl border border-line px-6 py-3 text-sm font-bold text-slate-200 hover:border-indigo-400/60">
+                        Вернуться в корзину
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="h-fit rounded-2xl border border-line bg-panel p-5">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-slate-300">Состав заказа</h2>
+
+            <div th:if="${build != null}" class="mt-4 space-y-3">
+                <div th:each="item : ${build.items}" class="flex items-start gap-3">
+                    <div class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-white">
+                        <img th:src="${item.imageUrl}" th:alt="${item.title}" class="h-10 w-10 object-contain">
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-semibold text-white" th:text="${item.title}">Компонент</div>
+                        <div class="text-xs text-slate-500" th:text="${item.componentType}">Тип</div>
+                    </div>
+                    <div class="text-sm font-bold text-white" th:text="|${money.format(item.price)} ₽|">0 ₽</div>
+                </div>
+            </div>
+
+            <div th:if="${build == null}" class="mt-4 space-y-3">
+                <div th:each="item : ${items}" class="flex items-start gap-3">
+                    <div class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-white">
+                        <img th:src="${item.product.imageUrl}" th:alt="${item.product.title}" class="h-10 w-10 object-contain">
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-semibold text-white" th:text="${item.product.title}">Товар</div>
+                        <div class="text-xs text-slate-500" th:text="|${item.quantity} шт.|">1 шт.</div>
+                    </div>
+                    <div class="text-sm font-bold text-white" th:text="|${money.format(item.lineTotal)} ₽|">0 ₽</div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex items-center justify-between border-t border-line pt-4">
+                <span class="text-sm text-slate-400">Итого</span>
+                <span class="text-2xl font-black text-white" th:text="|${money.format(total)} ₽|">0 ₽</span>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

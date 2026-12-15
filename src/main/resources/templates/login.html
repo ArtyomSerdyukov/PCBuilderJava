@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вход')}"></head>
+<body class="min-h-screen bg-ink text-slate-200">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="rounded-3xl border border-line bg-panel p-6 shadow-glow sm:p-8">
+        <h1 class="text-2xl font-black text-white">Вход в аккаунт</h1>
+        <p class="mt-2 text-sm text-slate-400">Войдите, чтобы сохранять сборки, управлять корзиной и оформлять заказы.</p>
+
+        <div th:if="${param.error}" class="mt-4 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-sm text-rose-200">
+            Неверный e-mail или пароль.
+        </div>
+        <div th:if="${param.logout}" class="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200">
+            Вы вышли из аккаунта.
+        </div>
+
+        <form th:action="@{/login}" method="post" class="mt-6 space-y-4">
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                E-mail
+                <input type="email" name="username" autocomplete="username" required autofocus
+                       class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                       placeholder="user@example.com">
+            </label>
+            <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Пароль
+                <input type="password" name="password" autocomplete="current-password" required
+                       class="rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none"
+                       placeholder="••••••••">
+            </label>
+
+            <button type="submit" class="w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-400">
+                Войти
+            </button>
+        </form>
+
+        <p class="mt-5 text-center text-sm text-slate-400">
+            Нет аккаунта?
+            <a th:href="@{/register}" class="font-semibold text-indigo-300 hover:text-indigo-200">Зарегистрироваться</a>
+        </p>
+    </div>
+
+    <div class="mt-4 rounded-2xl border border-line bg-panel/60 p-4 text-xs text-slate-400">
+        <div class="font-bold text-slate-300">Демо-доступ</div>
+        <div class="mt-1">Пользователь: <span class="text-white">user@example.com</span> / <span class="text-white">user123</span></div>
+        <div>Администратор: <span class="text-white">admin@example.com</span> / <span class="text-white">admin123</span></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

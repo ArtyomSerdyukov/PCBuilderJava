@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<div id="configurator" th:fragment="configurator" class="space-y-6">
+
+    <div th:if="${view.messages}" class="space-y-2">
+        <div th:each="message : ${view.messages}"
+             class="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+            <span class="font-bold">Совместимость:</span>
+            <span th:text="${message}">Сообщение</span>
+        </div>
+    </div>
+
+    <form th:action="@{/configurator/render}" method="post"
+          th:attr="hx-post=@{/configurator/render}"
+          hx-target="#configurator"
+          hx-swap="outerHTML"
+          hx-trigger="change"
+          class="space-y-6">
+
+        <div class="grid gap-4 lg:grid-cols-2">
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">01 · Процессор</span>
+                    <span class="text-[11px] text-slate-500">обязательно</span>
+                </div>
+                <select name="processorId"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none">
+                    <option value="" th:selected="${view.request.processorId == null}" disabled>Выберите процессор</option>
+                    <option th:each="processor : ${view.processors}"
+                            th:value="${processor.id}"
+                            th:selected="${view.request.processorId != null and view.request.processorId == processor.id}"
+                            th:text="|${processor.title} · ${processor.socket} · ${money.format(processor.price)} ₽|">
+                        Процессор
+                    </option>
+                </select>
+                <p th:if="${view.request.processorId != null}" class="mt-2 text-xs text-slate-400">
+                    Сокет и поддерживаемые чипсеты определяют список материнских плат.
+                </p>
+                <p th:if="${view.request.processorId == null}" class="mt-2 text-xs text-slate-500">
+                    Начните сборку с процессора.
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">02 · Материнская плата</span>
+                    <span class="text-[11px] text-slate-500" th:text="${view.request.processorId == null} ? 'сначала процессор' : 'совместимые'">совместимые</span>
+                </div>
+                <select name="motherboardId"
+                        th:disabled="${view.request.processorId == null}"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="" th:selected="${view.request.motherboardId == null}" disabled>Выберите материнскую плату</option>
+                    <option th:each="board : ${view.motherboards}"
+                            th:value="${board.id}"
+                            th:selected="${view.request.motherboardId != null and view.request.motherboardId == board.id}"
+                            th:text="|${board.title} · ${board.chipset} · ${board.ramType} · ${money.format(board.price)} ₽|">
+                        Материнская плата
+                    </option>
+                </select>
+                <p class="mt-2 text-xs text-slate-500" th:if="${view.request.processorId != null and view.motherboards.empty}">
+                    Для этого процессора нет плат в каталоге.
+                </p>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">03 · Корпус</span>
+                    <span class="text-[11px] text-slate-500" th:text="${view.request.motherboardId == null} ? 'сначала плата' : 'совместимые'">совместимые</span>
+                </div>
+                <select name="caseId"
+                        th:disabled="${view.request.motherboardId == null}"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="" th:selected="${view.request.caseId == null}" disabled>Выберите корпус</option>
+                    <option th:each="pcCase : ${view.cases}"
+                            th:value="${pcCase.id}"
+                            th:selected="${view.request.caseId != null and view.request.caseId == pcCase.id}"
+                            th:text="|${pcCase.title} · ${pcCase.formFactor} · GPU до ${pcCase.maxGpuLength} мм · ${money.format(pcCase.price)} ₽|">
+                        Корпус
+                    </option>
+                </select>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">04 · Видеокарта</span>
+                    <span class="text-[11px] text-slate-500" th:text="${view.request.caseId == null} ? 'сначала корпус' : 'по длине корпуса'">по длине корпуса</span>
+                </div>
+                <select name="videoCardId"
+                        th:disabled="${view.request.caseId == null}"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="" th:selected="${view.request.videoCardId == null}" disabled>Выберите видеокарту</option>
+                    <option th:each="card : ${view.videoCards}"
+                            th:value="${card.id}"
+                            th:selected="${view.request.videoCardId != null and view.request.videoCardId == card.id}"
+                            th:text="|${card.title} · ${card.lengthMm} мм · ${card.powerConsumption} Вт · ${money.format(card.price)} ₽|">
+                        Видеокарта
+                    </option>
+                </select>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">05 · Кулер</span>
+                    <span class="text-[11px] text-slate-500" th:text="${view.request.caseId == null} ? 'сначала корпус' : 'сокет + высота'">сокет + высота</span>
+                </div>
+                <select name="coolerId"
+                        th:disabled="${view.request.caseId == null or view.request.processorId == null}"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="" th:selected="${view.request.coolerId == null}" disabled>Выберите кулер</option>
+                    <option th:each="cooler : ${view.coolers}"
+                            th:value="${cooler.id}"
+                            th:selected="${view.request.coolerId != null and view.request.coolerId == cooler.id}"
+                            th:text="|${cooler.title} · ${cooler.heightMm} мм · ${money.format(cooler.price)} ₽|">
+                        Кулер
+                    </option>
+                </select>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">06 · Оперативная память</span>
+                    <span class="text-[11px] text-slate-500" th:text="${view.request.motherboardId == null} ? 'сначала плата' : 'по типу памяти'">по типу памяти</span>
+                </div>
+                <select name="ramId"
+                        th:disabled="${view.request.motherboardId == null}"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="" th:selected="${view.request.ramId == null}" disabled>Выберите модуль памяти</option>
+                    <option th:each="ram : ${view.ramModules}"
+                            th:value="${ram.id}"
+                            th:selected="${view.request.ramId != null and view.request.ramId == ram.id}"
+                            th:text="|${ram.title} · ${ram.ramType} · ${money.format(ram.price)} ₽|">
+                        Оперативная память
+                    </option>
+                </select>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">07 · Накопитель</span>
+                    <span class="text-[11px] text-slate-500">без ограничений</span>
+                </div>
+                <select name="storageId"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none">
+                    <option value="" th:selected="${view.request.storageId == null}" disabled>Выберите накопитель</option>
+                    <option th:each="storage : ${view.storages}"
+                            th:value="${storage.id}"
+                            th:selected="${view.request.storageId != null and view.request.storageId == storage.id}"
+                            th:text="|${storage.title} · ${storage.capacityGb} ГБ · ${storage.kind} · ${money.format(storage.price)} ₽|">
+                        Накопитель
+                    </option>
+                </select>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-panel p-4">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">08 · Блок питания</span>
+                    <span class="text-[11px] text-slate-500" th:text="${view.request.videoCardId == null} ? 'сначала видеокарта' : 'с запасом по мощности'">с запасом по мощности</span>
+                </div>
+                <select name="powerUnitId"
+                        th:disabled="${view.request.videoCardId == null or view.request.processorId == null}"
+                        class="w-full rounded-xl border border-line bg-ink px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                    <option value="" th:selected="${view.request.powerUnitId == null}" disabled>Выберите блок питания</option>
+                    <option th:each="psu : ${view.powerUnits}"
+                            th:value="${psu.id}"
+                            th:selected="${view.request.powerUnitId != null and view.request.powerUnitId == psu.id}"
+                            th:text="|${psu.title} · ${psu.wattage} Вт · ${money.format(psu.price)} ₽|">
+                        Блок питания
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+            <section class="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+                <h2 class="text-sm font-bold uppercase tracking-widest text-slate-300">Состав сборки</h2>
+                <div class="mt-4 divide-y divide-line/70">
+                    <div th:each="item : ${view.selected}" class="flex items-center gap-3 py-3">
+                        <div class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white">
+                            <img th:if="${item.selected}" th:src="${item.imageUrl}" th:alt="${item.title}" class="h-11 w-11 object-contain">
+                            <span th:unless="${item.selected}" class="text-lg text-slate-400">—</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500" th:text="${item.type}">Тип</div>
+                            <div class="truncate text-sm font-semibold"
+                                 th:classappend="${item.selected} ? 'text-white' : 'text-slate-500'"
+                                 th:text="${item.title}">Не выбран</div>
+                        </div>
+                        <div class="shrink-0 text-sm font-bold">
+                            <span th:if="${item.selected}" class="text-white"
+                                  th:text="|${money.format(item.price)} ₽|">0 ₽</span>
+                            <span th:unless="${item.selected}" class="text-slate-600">—</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="flex flex-col rounded-2xl border border-indigo-400/30 bg-gradient-to-b from-indigo-500/10 to-panel p-4 sm:p-5">
+                <div class="text-xs font-bold uppercase tracking-widest text-indigo-300">Итого</div>
+                <div class="mt-2 text-4xl font-black text-white" th:text="|${money.format(view.total)} ₽|">0 ₽</div>
+                <div class="mt-2 text-xs text-slate-400">
+                    <span th:if="${view.complete}">Все компоненты выбраны и совместимы.</span>
+                    <span th:unless="${view.complete}">Выберите все восемь компонентов, чтобы сохранить сборку.</span>
+                </div>
+
+                <div class="mt-auto space-y-2 pt-6">
+                    <div sec:authorize="isAuthenticated()">
+                        <button type="submit" th:attr="formaction=@{/configurator/order}"
+                                th:disabled="${!view.complete}"
+                                class="w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400">
+                            Оформить заказ
+                        </button>
+                        <button type="submit" th:attr="formaction=@{/configurator/save}"
+                                th:disabled="${!view.complete}"
+                                class="mt-2 w-full rounded-xl border border-line bg-white/5 px-4 py-3 text-sm font-bold text-slate-200 hover:border-indigo-400/60 disabled:cursor-not-allowed disabled:text-slate-500">
+                            Сохранить сборку
+                        </button>
+                    </div>
+                    <a sec:authorize="!isAuthenticated()" th:href="@{/login}"
+                       class="block rounded-xl bg-indigo-500 px-4 py-3 text-center text-sm font-bold text-white hover:bg-indigo-400">
+                        Войти, чтобы сохранить или заказать
+                    </a>
+                    <a th:href="@{/configurator}" class="block rounded-xl px-4 py-2 text-center text-xs font-semibold text-slate-400 hover:text-white">
+                        Сбросить выбор
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </form>
+</div>
+</body>
+</html>

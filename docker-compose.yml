@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: konfigurator-postgres
+    environment:
+      POSTGRES_DB: konfigurator
+      POSTGRES_USER: konfigurator
+      POSTGRES_PASSWORD: konfigurator
+    ports:
+      - "5432:5432"
+    volumes:
+      - konfigurator-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U konfigurator -d konfigurator"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  konfigurator-pgdata:

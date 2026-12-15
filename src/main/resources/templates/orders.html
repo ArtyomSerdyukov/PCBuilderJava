@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Мои заказы')}"></head>
+<body class="min-h-screen bg-ink text-slate-200">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">Аккаунт</p>
+            <h1 class="mt-2 text-3xl font-black text-white sm:text-4xl">Мои заказы</h1>
+        </div>
+        <a th:href="@{/builds}" class="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-slate-300 hover:border-indigo-400/60">
+            Мои сборки
+        </a>
+    </div>
+
+    <div th:if="${orders.empty}" class="rounded-3xl border border-dashed border-line bg-panel/60 p-12 text-center">
+        <p class="text-xl font-bold text-white">Заказов пока нет</p>
+        <p class="mt-2 text-sm text-slate-400">Оформите заказ из корзины или из сохранённой сборки.</p>
+        <a th:href="@{/}" class="mt-6 inline-block rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-400">
+            Перейти в каталог
+        </a>
+    </div>
+
+    <div th:unless="${orders.empty}" class="space-y-4">
+        <article th:each="order : ${orders}" class="overflow-hidden rounded-2xl border border-line bg-panel">
+            <header class="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
+                <div class="text-base font-black text-white" th:text="|Заказ №${order.id}|">Заказ №1</div>
+                <div class="text-xs text-slate-400" th:text="${order.createdAtFormatted}">01.01.2026 12:00</div>
+
+                <span class="ml-auto rounded-full px-3 py-1 text-xs font-bold"
+                      th:switch="${order.status.name()}"
+                      th:classappend="${order.status.name() == 'CANCELLED'} ? 'bg-rose-400/10 text-rose-200' : 'bg-indigo-400/10 text-indigo-200'">
+                    <span th:case="'NEW'">Новый</span>
+                    <span th:case="'PAID'">Оплачен</span>
+                    <span th:case="'SHIPPED'">Отправлен</span>
+                    <span th:case="'DONE'">Выполнен</span>
+                    <span th:case="'CANCELLED'">Отменён</span>
+                    <span th:case="*" th:text="${order.status}">Статус</span>
+                </span>
+
+                <div class="w-full text-right text-xl font-black text-white sm:w-auto" th:text="|${money.format(order.total)} ₽|">0 ₽</div>
+            </header>
+
+            <div class="divide-y divide-line/70 px-5">
+                <div th:each="item : ${order.items}" class="flex flex-wrap items-center gap-3 py-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-semibold text-white" th:text="${item.title}">Позиция</div>
+                        <div class="text-xs text-slate-500" th:text="|${item.quantity} × ${money.format(item.unitPrice)} ₽|">1 × 0 ₽</div>
+                    </div>
+                    <div class="text-sm font-bold text-slate-200" th:text="|${money.format(item.lineTotal)} ₽|">0 ₽</div>
+                </div>
+            </div>
+
+            <footer class="border-t border-line bg-ink/40 px-5 py-3 text-xs text-slate-400">
+                <span th:text="|Доставка: ${order.address}|">Адрес</span>
+                <span> · </span>
+                <span th:text="${order.phone}">Телефон</span>
+                <span th:if="${order.comment != null and !order.comment.isBlank()}">
+                    <span> · </span>
+                    <span th:text="${order.comment}">Комментарий</span>
+                </span>
+            </footer>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.title})}"></head>
+<body class="min-h-screen bg-ink text-slate-200">
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <nav class="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+        <a th:href="@{/}" class="hover:text-white">Каталог</a>
+        <span>/</span>
+        <a th:href="@{/(categoryId=${product.category.id})}" class="hover:text-white" th:text="${product.category.title}">Категория</a>
+        <span>/</span>
+        <span class="text-slate-200" th:text="${product.title}">Товар</span>
+    </nav>
+
+    <div class="grid gap-6 lg:grid-cols-[1.05fr_1fr]">
+        <section class="overflow-hidden rounded-3xl border border-line bg-white p-6">
+            <img th:src="${product.imageUrl}" th:alt="${product.title}" class="mx-auto h-[26rem] w-full object-contain">
+        </section>
+
+        <section class="rounded-3xl border border-line bg-panel p-6 sm:p-8">
+            <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                <span class="rounded-full bg-indigo-400/10 px-3 py-1 text-indigo-200" th:text="${product.category.title}">Категория</span>
+                <span class="rounded-full bg-cyan-400/10 px-3 py-1 text-cyan-200" th:text="${product.brand.title}">Бренд</span>
+            </div>
+
+            <h1 class="mt-4 text-3xl font-black leading-tight text-white sm:text-4xl" th:text="${product.title}">Товар</h1>
+
+            <div class="mt-5 flex flex-wrap items-end gap-4">
+                <div class="text-3xl font-black text-white" th:text="|${money.format(product.price)} ₽|">0 ₽</div>
+                <div th:if="${product.quantity > 0}" class="rounded-full bg-emerald-400/10 px-3 py-1 text-sm font-semibold text-emerald-200"
+                     th:text="|В наличии: ${product.quantity} шт.|">В наличии</div>
+                <div th:unless="${product.quantity > 0}" class="rounded-full bg-rose-400/10 px-3 py-1 text-sm font-semibold text-rose-200">
+                    Нет в наличии
+                </div>
+            </div>
+
+            <p class="prose-desc mt-6 text-sm leading-6 text-slate-300" th:text="${product.description}">Описание</p>
+
+            <form th:action="@{/cart/add}" method="post" class="mt-8 flex flex-wrap items-end gap-3">
+                <input type="hidden" name="productId" th:value="${product.id}">
+                <label class="flex flex-col gap-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Количество
+                    <input type="number" name="quantity" value="1" min="1" th:max="${product.quantity}"
+                           th:disabled="${product.quantity <= 0}"
+                           class="w-28 rounded-xl border border-line bg-ink px-3 py-2.5 text-sm font-normal text-white focus:border-indigo-400 focus:outline-none">
+                </label>
+                <button type="submit" th:disabled="${product.quantity <= 0}"
+                        class="rounded-xl bg-indigo-500 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400">
+                    Добавить в корзину
+                </button>
+                <a th:href="@{/configurator}" class="rounded-xl border border-line px-6 py-3 text-sm font-bold text-slate-200 hover:border-indigo-400/60">
+                    Открыть конфигуратор
+                </a>
+            </form>
+
+            <div class="mt-8 grid gap-3 border-t border-line pt-6 text-sm">
+                <div class="flex justify-between gap-4">
+                    <span class="text-slate-400">Категория</span>
+                    <span class="font-semibold text-white" th:text="${product.category.title}">Категория</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-slate-400">Бренд</span>
+                    <span class="font-semibold text-white" th:text="${product.brand.title}">Бренд</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-slate-400">Артикул</span>
+                    <span class="font-semibold text-white" th:text="|PC-${product.id}|">PC-1</span>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
