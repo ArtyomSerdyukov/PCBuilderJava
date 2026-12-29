@@ -22,6 +22,13 @@
   - мощность БП с запасом относительно CPU + GPU.
 - Регистрация и вход (Spring Security, BCrypt), роли `USER` и `ADMIN`.
 - Сохранение собранных конфигураций и заказ из сохранённой сборки.
+  
+## Скриншоты
+
+![Страница авторизации](src/main/resources/projectimages/authorise_page.png)
+![Главная страница](src/main/resources/projectimages/main_page.png)
+![Страница конфигуратора](src/main/resources/projectimages/konfigurator_page.png)
+![Мои конфигурации](src/main/resources/projectimages/myconfigs_page.png)
 
 ## Запуск
 
@@ -104,8 +111,5 @@ src/main/resources
 ├── static/images # Изображения товаров и комплектующих
 └── templates     # Thymeleaf-шаблоны (layout, каталог, конфигуратор, корзина, заказы)
 ```
-![Страница авторизации](src/main/resources/projectimages/authorise_page.png)
-![Главная страница](src/main/resources/projectimages/main_page.png)
-![Страница конфигуратора](src/main/resources/projectimages/konfigurator_page.png)
-![Мои конфигурации](src/main/resources/projectimages/myconfigs_page.png)
+
 
