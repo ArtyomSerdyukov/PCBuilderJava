@@ -104,5 +104,5 @@ src/main/resources
 ├── static/images # Изображения товаров и комплектующих
 └── templates     # Thymeleaf-шаблоны (layout, каталог, конфигуратор, корзина, заказы)
 ```
-
+![Главный экран проекта](projectimages/main_page.png)
 
